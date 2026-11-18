@@ -7,11 +7,37 @@ criteria = "safe-to-run"
 delta = "1.1.4 -> 1.1.5"
 notes = "Span offset arithmetic now uses checked_add; Match offset reuses Span::offset. No unsafe change."
 
+[[audits.aws-lc-rs]]
+who = "Nautech Systems <info@nautechsystems.io>"
+criteria = "safe-to-deploy"
+version = "1.19.0"
+importable = false
+notes = "Local review for this workspace's non-FIPS SHA-256 use, with only aws-lc-sys and non-fips enabled. Traced canonical::sha256_bytes through digest::digest and the SHA256 dispatch: the Rust slice pointer and length pass unchanged, the initialized 64-byte output buffer covers the native 32-byte result, and the returned slice uses the fixed algorithm length. Reviewed digest/context ownership, initialization, cleanup, feature selection, and build metadata exports. No runtime filesystem, process, or network behavior occurs on this path. Seven canonicalization tests and 102 independent digest comparisons pass, including padding/block boundaries, unaligned input, and million-byte input. Other cryptographic operations and feature configurations are outside this local review; revisit it before expanding use."
+
+[[audits.aws-lc-sys]]
+who = "Nautech Systems <info@nautechsystems.io>"
+criteria = "safe-to-deploy"
+version = "0.47.0"
+importable = false
+notes = "Local review for this workspace's bundled non-FIPS SHA-256 path with no sys features enabled. Verified published archive contents, universal FFI pointer/size signatures and symbol prefixes, native SHA256 initialization/update/finalization, collector bounds and padding, CPU dispatch, and non-FIPS initialization. Reviewed build-source selection, local compiler execution, output/header staging, and binding selection; normal builds compile packaged C/assembly without a download. The linked backend reports AWS-LC 5.12.0 and passes 102 comparisons with an independent SHA-256 implementation. The BIO_get_mem_data soundness issue fixed upstream in b56e043d3369503953c6dbc380297f8018ce45b9 is confined to all-bindings, which this graph disables. FIPS, SSL, all-bindings, custom system-library/binding overrides, prebuilt NASM, and other cryptographic operations are outside this local review. Revisit it before enabling those paths; this record is not a general audit of the entire native crypto library."
+
 [[audits.bitflags]]
 who = "Nautech Systems <info@nautechsystems.io>"
 criteria = "safe-to-run"
 delta = "2.13.1 -> 2.13.2"
 notes = "Moves const declarations outside the nested const block to avoid a rustc ICE; manual-impl example ordering fix. No unsafe changes."
+
+[[audits.cc]]
+who = "Nautech Systems <info@nautechsystems.io>"
+criteria = "safe-to-deploy"
+version = "1.11.2"
+notes = "Reviewed compiler discovery, command construction, environment snapshots, object/archive paths, compiler probes, and all Rust unsafe sites. Commands use explicit argv and trusted build-tool paths; temporary probe files use exclusive creation and private Unix permissions. OnceLock initialization is synchronized by Once; stack-pinned futures stay in place, and no-op wakers never dereference their data. Poll/ioctl/kevent/Windows waits use live owned descriptors or handles and correctly sized buffers. Inherited jobserver ownership follows its unsafe attachment contract. No network client or build script."
+
+[[audits.cfg-if]]
+who = "Nautech Systems <info@nautechsystems.io>"
+criteria = "safe-to-deploy"
+version = "1.0.5"
+notes = "Full published-source review: no_std macro emits caller-provided tokens under mutually exclusive cfg predicates. Recursive $crate calls and temporary grouping apply the selected cfg to the whole block. No unsafe code, build script, or ambient I/O."
 
 [[audits.cfg-if]]
 who = "Nautech Systems <info@nautechsystems.io>"
@@ -19,11 +45,65 @@ criteria = "safe-to-deploy"
 delta = "1.0.4 -> 1.0.5"
 notes = "Deprecation notice pointing to cfg_select! in README and crate docs, plus CI action pins. No code changes."
 
+[[audits.chacha20]]
+who = "Nautech Systems <info@nautechsystems.io>"
+criteria = "safe-to-run"
+version = "0.10.2"
+notes = "No build script or ambient I/O. RNG state stays in fixed buffers; accelerated RNG dispatch checks CPU features. Used by proptest for test generation."
+
+[[audits.cmake]]
+who = "Nautech Systems <info@nautechsystems.io>"
+criteria = "safe-to-deploy"
+version = "0.1.58"
+notes = "Build commands use std::process::Command with separate arguments and caller/build-environment-selected programs. Filesystem changes stay in the configured output/build directory, including cache cleanup; toolchain and linker inputs remain explicit build configuration. Windows GetFullPathNameW uses a NUL-terminated input, sized initialized output buffer, and return-length checks. No network client or automatic downloads."
+
+[[audits.const-oid]]
+who = "Nautech Systems <info@nautechsystems.io>"
+criteria = "safe-to-deploy"
+delta = "0.10.2 -> 0.10.3"
+notes = "BER arc decoding uses checked multiplication and addition to reject values above u32::MAX instead of truncating them. Adds RFC 6211 OID constants and excludes the database generator from packaging. No unsafe code, build script, or ambient I/O changes."
+
+[[audits.core_detect]]
+who = "Nautech Systems <info@nautechsystems.io>"
+criteria = "safe-to-run"
+version = "1.0.0"
+notes = "No build script, filesystem, or network access. CPUID leaves are checked before use and XGETBV follows XSAVE/OSXSAVE detection. Feature results use atomic caches."
+
 [[audits.cpufeatures]]
 who = "Nautech Systems <info@nautechsystems.io>"
 criteria = "safe-to-deploy"
 delta = "0.3.0 -> 0.3.1"
 notes = "u8::MAX rename, miri target-feature cfg, and AVX OSXSAVE register class xmm->ymm. Unsafe count unchanged."
+
+[[audits.dunce]]
+who = "Nautech Systems <info@nautechsystems.io>"
+criteria = "safe-to-deploy"
+version = "1.0.5"
+notes = "Path normalization delegates to std::fs::canonicalize. Windows verbatim disk prefixes are stripped only after checking components, reserved DOS names, invalid characters, and path length; other prefixes remain unchanged. No unsafe code, subprocesses, network access, dependencies, or build script."
+
+[[audits.equivalent]]
+who = "Nautech Systems <info@nautechsystems.io>"
+criteria = "safe-to-run"
+version = "1.0.3"
+notes = "Full published-source review: no_std traits and blanket implementations delegate comparisons to Borrow, PartialEq, and Ord. No unsafe code, dependencies, build script, allocation, or ambient I/O."
+
+[[audits.equivalent]]
+who = "Nautech Systems <info@nautechsystems.io>"
+criteria = "safe-to-run"
+delta = "1.0.2 -> 1.0.3"
+notes = "Only documentation clarifying the hash and comparison contracts changes; executable source is unchanged."
+
+[[audits.find-msvc-tools]]
+who = "Nautech Systems <info@nautechsystems.io>"
+criteria = "safe-to-deploy"
+version = "0.1.15"
+notes = "Reviewed tool discovery, registry buffers, COM interface layouts/reference counting, system-library symbol lookup, and subprocess construction. Registry reads bound allocations by returned byte counts; COM pointers retain AddRef/Release ownership, and string conversion relies on successful Visual Studio getters returning allocated BSTR values. Dynamic function signatures match the system declaration. Tool execution uses explicit Command arguments. Windows installation records, COM providers, and environment overrides are trusted build-toolchain inputs; this is not an interface for untrusted COM implementations. No network client, filesystem writes, or build script."
+
+[[audits.fs_extra]]
+who = "Nautech Systems <info@nautechsystems.io>"
+criteria = "safe-to-deploy"
+version = "1.3.0"
+notes = "Reviewed file and directory operations, recursive enumeration, relative destination construction, overwrite/skip options, progress callbacks, and error propagation. Copy destinations derive from enumerated names with strip_prefix checks; removal occurs only through the advertised move/remove APIs. Filesystem operations follow std symlink behavior and operate on caller-selected trusted paths; they do not provide filesystem confinement or transactional copying. No unsafe code, dependencies, subprocesses, network access, or build script."
 
 [[audits.futures-core]]
 who = "Nautech Systems <info@nautechsystems.io>"
@@ -73,6 +153,18 @@ criteria = "safe-to-run"
 delta = "2.14.1 -> 2.14.2"
 notes = "Fixes macro item hygiene so an internal const CAP cannot shadow caller names; empty map macros now support const initialization. No unsafe changes."
 
+[[audits.itoa]]
+who = "Nautech Systems <info@nautechsystems.io>"
+criteria = "safe-to-deploy"
+delta = "1.0.18 -> 1.0.19"
+notes = "Replaces checked buffer writes with get_unchecked_mut. Sealed integer implementations size buffers for every decimal digit and sign; offsets decrease only for the digits written. Lookup pairs stay within the 200-byte table."
+
+[[audits.jobserver]]
+who = "Nautech Systems <info@nautechsystems.io>"
+criteria = "safe-to-deploy"
+version = "0.1.35"
+notes = "Unix descriptors are validated and duplicated into owned Files; pipe and ioctl buffers are correctly sized and checked before initialized values are read. Inherited descriptor attachment requires the documented unsafe ownership contract. Windows semaphore/event handles have RAII ownership and remain alive through Arc and thread lifetimes. Callback state uses mutexes; subprocess configuration changes only jobserver inheritance. The documented Unix thread adapter installs SIGUSR1 to interrupt acquisition. No network client or build script."
+
 [[audits.js-sys]]
 who = "Nautech Systems <info@nautechsystems.io>"
 criteria = "safe-to-deploy"
@@ -84,6 +176,54 @@ who = "Nautech Systems <info@nautechsystems.io>"
 criteria = "safe-to-deploy"
 delta = "0.3.104 -> 0.3.105"
 notes = "Adds internal experimental JSPI machinery with a RawWaker vtable and Rc task pointers (unsafe +6, none removed); std feature now enables futures-util/std. No network or build-script changes."
+
+[[audits.js-sys]]
+who = "Nautech Systems <info@nautechsystems.io>"
+criteria = "safe-to-deploy"
+delta = "0.3.105 -> 0.3.107"
+notes = "Adds Temporal bindings and typed Promise rejection values. JSPI task tokens use the target pointer width; Emscripten fiber hooks store an atomic context flag without dereferencing tokens. Generic erasure retains the same Rc/RefCell representation."
+
+[[audits.libc]]
+who = "Nautech Systems <info@nautechsystems.io>"
+criteria = "safe-to-deploy"
+delta = "0.2.189 -> 0.2.191"
+notes = "Platform ABI declarations and signal layouts move into platform modules. Union zero defaults require explicit annotations; byte-to-c_char slices preserve size and lifetime. Pointer accessors remain unsafe and Hurd FD operations check bounds. Build-script changes select and validate target cfgs using existing compiler/platform probes."
+
+[[audits.pkg-config]]
+who = "Nautech Systems <info@nautechsystems.io>"
+criteria = "safe-to-deploy"
+version = "0.3.34"
+notes = "Build-time probes execute pkg-config or pkgconf with separate Command arguments and explicit environment overrides. Output parsing produces declared compiler/linker metadata and library paths; filesystem access checks library existence only. Cross-compilation requires explicit configuration. Executables, .pc files, and build environment are trusted toolchain inputs. No unsafe code, build script, network client, or filesystem writes."
+
+[[audits.pollster]]
+who = "Nautech Systems <info@nautechsystems.io>"
+criteria = "safe-to-run"
+version = "1.0.1"
+notes = "Full published-source review: stack-pinned futures use safe Arc-backed Wake implementations. Wake only unparks the owning thread; Pending parks that thread. No unsafe code, build script, filesystem access, or network access. The optional macro dependency is disabled in this graph."
+
+[[audits.proptest]]
+who = "Nautech Systems <info@nautechsystems.io>"
+criteria = "safe-to-run"
+delta = "1.11.0 -> 1.12.0"
+notes = "Moves to rand 0.10 and chacha20 while preserving seed formats and cloning RNG position. Hardware RNG paths check RDRAND support and seed success. Panic-hook initialization uses OnceLock before installing the dispatcher; persisted fork failures terminate replay. No new unrelated filesystem or network access."
+
+[[audits.rand]]
+who = "Nautech Systems <info@nautechsystems.io>"
+criteria = "safe-to-run"
+delta = "0.9.5 -> 0.10.3"
+notes = "Updates RNG traits and uses getrandom SysRng for entropy. The fill implementation only casts initialized integer slices whose types accept all bit patterns. The new Read adapter fills caller buffers from an RNG; it opens no files or network endpoints."
+
+[[audits.rand_core]]
+who = "Nautech Systems <info@nautechsystems.io>"
+criteria = "safe-to-deploy"
+version = "0.10.1"
+notes = "Full source review: no_std RNG traits and block buffering contain no unsafe code or ambient I/O. Byte fills use checked chunks and initialized word buffers; word conversions are sealed to u32 and u64. SeedableRng fills initialized seed arrays and uses wrapping PCG arithmetic. The prior safe-to-run exemption cannot anchor the safe-to-deploy requirement introduced by getrandom/sys_rng."
+
+[[audits.rand_xorshift]]
+who = "Nautech Systems <info@nautechsystems.io>"
+criteria = "safe-to-run"
+delta = "0.4.0 -> 0.5.0"
+notes = "Adapts to rand_core 0.10 TryRng and checked word conversion routines. The XorShift state transition is unchanged; no unsafe code, build script, or ambient I/O is added."
 
 [[audits.ref-cast]]
 who = "Nautech Systems <info@nautechsystems.io>"
@@ -109,11 +249,23 @@ criteria = "safe-to-run"
 delta = "0.26.1 -> 0.27.0"
 notes = "Async timeout uses futures_util::future::select on pinned futures instead of select!; futures-util default features disabled; MSRV 1.85. Other edits are docs and dev-dependency pins. No unsafe changes."
 
+[[audits.rstest]]
+who = "Nautech Systems <info@nautechsystems.io>"
+criteria = "safe-to-run"
+delta = "0.27.0 -> 0.28.0"
+notes = "Adds optional/default case arguments and documentation; executable facade remains a proc-macro re-export. Existing default features stay disabled. No new unsafe code, build script, or ambient I/O."
+
 [[audits.rstest_macros]]
 who = "Nautech Systems <info@nautechsystems.io>"
 criteria = "safe-to-run"
 delta = "0.26.1 -> 0.27.0"
 notes = "Matrix values accept doc comments as sanitized test-name descriptions; #[trace] prints the binding ident so mut arguments compile; generated paths use ::core. No unsafe, filesystem, network, or build-script changes."
+
+[[audits.rstest_macros]]
+who = "Nautech Systems <info@nautechsystems.io>"
+criteria = "safe-to-run"
+delta = "0.27.0 -> 0.28.0"
+notes = "Parses and validates optional/default case arguments, resolves caller expressions through Cow, and emits core Option/Default paths. Literal conversion preserves its prior type exclusions. File-discovery and build-script behavior are unchanged; no new unsafe code or ambient I/O."
 
 [[audits.schemars]]
 who = "Nautech Systems <info@nautechsystems.io>"
@@ -121,17 +273,53 @@ criteria = "safe-to-deploy"
 delta = "1.2.1 -> 1.2.2"
 notes = "Requires schemars_derive =1.2.2; allow_null match guard refactor with the same behavior. Other edits are dev-dependency bumps. No unsafe changes."
 
+[[audits.schemars]]
+who = "Nautech Systems <info@nautechsystems.io>"
+criteria = "safe-to-deploy"
+delta = "1.2.2 -> 1.2.3"
+notes = "Keeps internal enum tags before variant fields and prevents field overwrite of the tag. Invalid arbitrary-precision schema numbers return a descriptive error instead of unreachable. Other source edits remove redundant qualifications; no new unsafe code or ambient I/O."
+
 [[audits.schemars_derive]]
 who = "Nautech Systems <info@nautechsystems.io>"
 criteria = "safe-to-deploy"
 delta = "1.2.1 -> 1.2.2"
 notes = "Moves to syn 3 and serde_derive_internals 0.30: syn API renames, a placeholder private-module ident for from_ast, and borrowed container names. Generated schemas unchanged in this workspace. No unsafe changes."
 
+[[audits.schemars_derive]]
+who = "Nautech Systems <info@nautechsystems.io>"
+criteria = "safe-to-deploy"
+delta = "1.2.2 -> 1.2.3"
+notes = "Removes redundant qualifications and emits scoped unused_qualifications allowances in derived implementations. No schema-generation semantic change, unsafe code, build script, or ambient I/O change."
+
 [[audits.serde_derive_internals]]
 who = "Nautech Systems <info@nautechsystems.io>"
 criteria = "safe-to-deploy"
 delta = "0.29.1 -> 0.30.0"
 notes = "Moves to syn 3 and edition 2021. Names carry spans through a new MultiName/Name type, callers supply the private module ident, and has_flatten/serde_path accessors are removed. No unsafe, filesystem, network, or build-script changes."
+
+[[audits.serde_json]]
+who = "Nautech Systems <info@nautechsystems.io>"
+criteria = "safe-to-deploy"
+delta = "1.0.151 -> 1.0.154"
+notes = "Fixes negative-zero parsing, finite f32 conversion, and invalid UTF-8 error positions using checked slices. preserve_order supports alloc-only builds; std retains RandomState. No new unsafe operations or build script."
+
+[[audits.serde_json_canonicalizer]]
+who = "Nautech Systems <info@nautechsystems.io>"
+criteria = "safe-to-deploy"
+delta = "0.3.2 -> 0.4.1"
+notes = "Rejects duplicate object keys when the property set reports an existing key. Valid-object serialization and UTF-8 handling are unchanged. Documents duplicate-key limits of the pipe convenience function. No new unsafe code, build script, or ambient I/O."
+
+[[audits.sha2]]
+who = "Nautech Systems <info@nautechsystems.io>"
+criteria = "safe-to-deploy"
+delta = "0.11.0 -> 0.11.1"
+notes = "Refactors SIMD loads and stores around fixed-size blocks and checked constant slices. AArch64 round-constant loads now borrow full vector-width slices. RISC-V block decoding uses safe byte conversion; remaining assembly loads assert their constant index bounds. CPU-feature dispatch and fixed-size state boundaries remain intact."
+
+[[audits.shlex]]
+who = "Nautech Systems <info@nautechsystems.io>"
+criteria = "safe-to-deploy"
+version = "2.0.1"
+notes = "Shell tokenization and quoting operate on bounded byte slices without executing commands. UTF-8 unchecked conversions preserve complete multibyte sequences while only removing or inserting ASCII syntax; constructors from arbitrary bytes require an unsafe UTF-8 contract. Quoting rejects NUL by default and escapes shell metacharacters. No ambient I/O or build script."
 
 [[audits.syn]]
 who = "Nautech Systems <info@nautechsystems.io>"
@@ -150,6 +338,12 @@ who = "Nautech Systems <info@nautechsystems.io>"
 criteria = "safe-to-deploy"
 delta = "3.0.5 -> 3.0.6"
 notes = "Expression parsing no longer treats a None-delimited group holding only a lifetime as an expression group, fixing interpolated loop labels. Remaining edits are rustc_ast test-harness updates. No unsafe changes."
+
+[[audits.syn]]
+who = "Nautech Systems <info@nautechsystems.io>"
+criteria = "safe-to-deploy"
+delta = "3.0.6 -> 3.0.10"
+notes = "Fixes operator/label parsing and precedence scanning, and adds retain using Vec retention. No changed unsafe code, ambient I/O, or build script."
 
 [[audits.thiserror]]
 who = "Nautech Systems <info@nautechsystems.io>"
@@ -175,11 +369,23 @@ criteria = "safe-to-deploy"
 delta = "2.0.20 -> 2.0.21"
 notes = "Display format-argument parsing tracks turbofish depth so a closing > after :: is not an expression boundary. No unsafe changes."
 
+[[audits.toml_datetime]]
+who = "Nautech Systems <info@nautechsystems.io>"
+criteria = "safe-to-run"
+delta = "1.1.1+spec-1.1.0 -> 1.1.3+spec-1.1.0"
+notes = "Adds an exact remaining-field size hint to datetime map deserialization. Other changes affect packaging, lint configuration, and release metadata; no new unsafe code or ambient I/O."
+
 [[audits.toml_edit]]
 who = "Nautech Systems <info@nautechsystems.io>"
 criteria = "safe-to-run"
 delta = "0.25.13+spec-1.1.0 -> 0.25.15+spec-1.1.0"
 notes = "Encoder visits borrowed key paths instead of cloning keys and writes with write_str; table finish inserts keys directly. Requires toml_parser 1.1.3. No unsafe, network, or build-script changes."
+
+[[audits.toml_edit]]
+who = "Nautech Systems <info@nautechsystems.io>"
+criteria = "safe-to-run"
+delta = "0.25.15+spec-1.1.0 -> 0.25.19+spec-1.1.0"
+notes = "Adds serde size hints and serialize_entry forwarding, and formats documents into a preallocated String. Dependencies advance within their ranges. No new unsafe code, build script, or ambient I/O."
 
 [[audits.toml_parser]]
 who = "Nautech Systems <info@nautechsystems.io>"
@@ -187,11 +393,23 @@ criteria = "safe-to-run"
 delta = "1.1.2+spec-1.1.0 -> 1.1.3+spec-1.1.0"
 notes = "Lexer into_vec capacity uses div_ceil(4) instead of min(len, usize::MAX/size). No unsafe change."
 
+[[audits.toml_parser]]
+who = "Nautech Systems <info@nautechsystems.io>"
+criteria = "safe-to-run"
+delta = "1.1.3+spec-1.1.0 -> 1.1.5+spec-1.1.0"
+notes = "Caps token preallocation by addressable capacity and uses checked span access for comment/newline validation. Whitespace validation no longer creates an unchecked span. No build script or ambient I/O."
+
 [[audits.unicode-ident]]
 who = "Nautech Systems <info@nautechsystems.io>"
 criteria = "safe-to-deploy"
 delta = "1.0.24 -> 1.0.26"
 notes = "Unicode 18.0.0 tables. Out-of-range fallback now indexes an all-zero trie chunk (ZERO_START/ZERO_CONTINUE) instead of a static zero; get_unchecked offsets remain below LEAF length (max 7967 of 7968). Remaining edits are docs, benchmarks, and CI."
+
+[[audits.unicode-ident]]
+who = "Nautech Systems <info@nautechsystems.io>"
+criteria = "safe-to-deploy"
+delta = "1.0.26 -> 1.0.27"
+notes = "Partitions generated trie leaves between start and continue lookups. Verified maximum unchecked offsets 5215 and 8063 are below the 8064-byte leaf array, including fallback chunks. No build script or ambient I/O."
 
 [[audits.uuid]]
 who = "Nautech Systems <info@nautechsystems.io>"
@@ -205,6 +423,12 @@ criteria = "safe-to-deploy"
 delta = "1.26.0 -> 1.26.1"
 notes = "Seats the v7 counter directly below the version nibble; overflowing Timestamp to SystemTime conversions use checked_add instead of panicking. No new unsafe, filesystem, network, or build-script changes."
 
+[[audits.uuid]]
+who = "Nautech Systems <info@nautechsystems.io>"
+criteria = "safe-to-deploy"
+delta = "1.26.1 -> 1.29.2"
+notes = "Adds serde adapters and non-nil constructors, adjusts v7 timestamp representation, and covers wasm64. Non-nil constructors delegate to versioned builders that set nonzero version bits. The enabled v4 path retains getrandom entropy and variant/version masks. No build script or new ambient I/O."
+
 [[audits.wasm-bindgen]]
 who = "Nautech Systems <info@nautechsystems.io>"
 criteria = "safe-to-deploy"
@@ -216,6 +440,12 @@ who = "Nautech Systems <info@nautechsystems.io>"
 criteria = "safe-to-deploy"
 delta = "0.2.127 -> 0.2.128"
 notes = "Adds a sealed string marker trait for experimental generic-mono imports and JSPI support (unsafe +2, none removed). No network or build-script changes."
+
+[[audits.wasm-bindgen]]
+who = "Nautech Systems <info@nautechsystems.io>"
+criteria = "safe-to-deploy"
+delta = "0.2.128 -> 0.2.130"
+notes = "Adds nullable/sequence ABI conversions and fallible argument conversion. Owned vectors decode through their ABI cell layout; Rust-object ownership uses Rc and checked RefCell borrows. Error paths release held references before throwing. JSPI rejection state is confined to its non-atomic configuration; build-script changes only correct a comment."
 
 [[audits.wasm-bindgen-macro]]
 who = "Nautech Systems <info@nautechsystems.io>"
@@ -229,6 +459,12 @@ criteria = "safe-to-deploy"
 delta = "0.2.127 -> 0.2.128"
 notes = "Version bump, UI test-harness docs, and a derive test attribute. No source or unsafe changes."
 
+[[audits.wasm-bindgen-macro]]
+who = "Nautech Systems <info@nautechsystems.io>"
+criteria = "safe-to-deploy"
+delta = "0.2.128 -> 0.2.130"
+notes = "Source is unchanged. Raises MSRV to 1.81, pins macro-support 0.2.130, and declares additional cfg names."
+
 [[audits.wasm-bindgen-macro-support]]
 who = "Nautech Systems <info@nautechsystems.io>"
 criteria = "safe-to-deploy"
@@ -241,6 +477,12 @@ criteria = "safe-to-deploy"
 delta = "0.2.127 -> 0.2.128"
 notes = "Moves to syn 3 and adds suspending, jspi, and generic-per-mono codegen fields; unsafe +15/-2 confined to generated-code paths. No network or build-script changes."
 
+[[audits.wasm-bindgen-macro-support]]
+who = "Nautech Systems <info@nautechsystems.io>"
+criteria = "safe-to-deploy"
+delta = "0.2.128 -> 0.2.130"
+notes = "Generates fallible ownership and borrow conversions through runtime checks, drops converted arguments in reverse order before throwing, and validates enum discriminants. Module identity and sequence descriptors match the shared schema. No build script or new compile-time ambient I/O."
+
 [[audits.wasm-bindgen-shared]]
 who = "Nautech Systems <info@nautechsystems.io>"
 criteria = "safe-to-deploy"
@@ -252,6 +494,18 @@ who = "Nautech Systems <info@nautechsystems.io>"
 criteria = "safe-to-deploy"
 delta = "0.2.127 -> 0.2.128"
 notes = "Hashes lib.rs and tys.rs into SCHEMA_FILE_HASH so descriptor opcode renumbering trips the schema version test. No unsafe changes."
+
+[[audits.wasm-bindgen-shared]]
+who = "Nautech Systems <info@nautechsystems.io>"
+criteria = "safe-to-deploy"
+delta = "0.2.128 -> 0.2.130"
+notes = "Adds module-path symbol hashing and nullable/sequence schema descriptors. Symbol construction uses safe string operations and wrapping integer hashing. No unsafe code, build script, or ambient I/O."
+
+[[audits.winnow]]
+who = "Nautech Systems <info@nautechsystems.io>"
+criteria = "safe-to-run"
+delta = "1.0.4 -> 1.0.5"
+notes = "Mostly replaces explicit receiver type names with Self and elides lifetimes; adds a usize hexadecimal width implementation. No new unsafe code, build script, or ambient I/O."
 
 [[audits.zerocopy]]
 who = "Nautech Systems <info@nautechsystems.io>"
@@ -276,3 +530,9 @@ who = "Nautech Systems <info@nautechsystems.io>"
 criteria = "safe-to-run"
 delta = "0.8.56 -> 0.8.57"
 notes = "Generated code qualifies pointer_to_metadata through KnownLayout; test hygiene checks expanded. No unsafe changes."
+
+[[audits.zeroize]]
+who = "Nautech Systems <info@nautechsystems.io>"
+criteria = "safe-to-deploy"
+version = "1.9.1"
+notes = "Volatile writes stay within exclusively borrowed values and slices; byte counts use checked multiplication and addressable-size checks. Option values are dropped before raw clearing and restored to None; Vec spare capacity uses MaybeUninit before initialized elements are dropped. String clearing leaves valid UTF-8, and SIMD zero values are valid. Barrier assembly has no instructions or stack effects; fallback reads MaybeUninit only for nonempty objects. Raw-pointer erasure retains its unsafe validity contract. No ambient I/O or build script."

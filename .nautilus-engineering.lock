@@ -1,7 +1,7 @@
 version = 1
 repository = "https://github.com/nautechsystems/nautilus_engineering"
-revision = "9b88cc276a86f2d0c3991de9fa328d5c3c1dc5e2"
-manifest_sha256 = "591f89f0394dfd8a02a4c3bda884dbdc02298d2da3a1cb4861ed8d4c6d67e97e"
+revision = "bc7122d3712919d0d5fb91fbce1711dcc62f4c6a"
+manifest_sha256 = "e4b3be265c62ccd21a5655dc5b68e98e9e69549acc767310c0d9d9d59f813961"
 marker_file = ".nautilus-engineering.syncing"
 profiles = ["cargo", "markdown", "pre-commit", "security", "shell"]
 
@@ -14,7 +14,7 @@ executable = false
 [[file]]
 artifact = "pre-commit-markdown"
 path = ".nautilus-engineering/pre-commit/markdown.yaml"
-sha256 = "2dd2afde90b62f034109d8b107a12985b7e2464087da6a6448025bd13261daf8"
+sha256 = "a40377972afc2a23cbfd62a08a499cf3f02d484c690f2c97d2499ddb223cab25"
 executable = false
 
 [[file]]
@@ -44,7 +44,7 @@ executable = false
 [[file]]
 artifact = "shared-tool-catalog"
 path = ".nautilus-engineering/tools.toml"
-sha256 = "e83e5d4130f9f817c992887047d47a1f178a14c08a26f5d09657d98ceebb092c"
+sha256 = "aa6387198544d3e2633fda9fb182086811f5577fbd1f66fc936ba2beacf59eea"
 executable = false
 
 [[file]]
@@ -62,13 +62,13 @@ executable = false
 [[file]]
 artifact = "markdown-standard"
 path = "docs/markdown-style.md"
-sha256 = "2ee144dd592ea5aa4f8c6d53feeb2c08e491f2dc4854932e31840047b0e9627a"
+sha256 = "a01a90dbc5e70cc44d9a5cf688a27c8024316ac9778b66dd1cdb6285d451abb6"
 executable = false
 
 [[file]]
 artifact = "shell-standard"
 path = "docs/shell-style.md"
-sha256 = "5f272ccdf2e6ef02b50fa35b5287b5ee461b86eeccc8bb81dd398cc94a307cfc"
+sha256 = "ebdec10cad81742209e1dc44b54a2755aead0088d57ec1b1d609ca9a9916038c"
 executable = false
 
 [[file]]
@@ -86,13 +86,13 @@ executable = true
 [[file]]
 artifact = "cargo-cooldown-check"
 path = "scripts/check-cargo-cooldown.sh"
-sha256 = "4972e595ec3c014a05bb9d00fef77b2dc5b507e2f4de3832076681677cfcbdb9"
+sha256 = "c720cf227000413a9f2cdbba26ea869b225065fec461cdd2b77d4f265e74ca8d"
 executable = true
 
 [[file]]
 artifact = "markdown-table-check"
 path = "scripts/check-markdown-tables.py"
-sha256 = "7fff7ae1ad25b752badb749ad6e238b438ed61b1011c81a78821f3cf16ff0b0a"
+sha256 = "fb7b983c71991c52526756710aa5c90682addd1d7e01749407863f3e7c77953d"
 executable = false
 
 [[file]]
@@ -116,7 +116,7 @@ executable = true
 [[file]]
 artifact = "pre-commit-manager"
 path = "scripts/manage-nautilus-engineering-pre-commit.py"
-sha256 = "52148d1f8b329181bb6ae4de9db933e521b7b8f1f7697d78bc7871eec8641276"
+sha256 = "c4d3baa9dfed37b7a3847296965b9e739d50c1c9d9d02f02ef7e3b6ad49ce18f"
 executable = true
 
 [[file]]
@@ -128,7 +128,7 @@ executable = true
 [[file]]
 artifact = "security-audit"
 path = "scripts/security-audit.py"
-sha256 = "19e3739aed79265c576125f73c72a3a171947193cae8b99f70d56745d306f2fb"
+sha256 = "d689f5868bb48f9819f4f3cbf3c76a86de21b82930a10925cbb5a1816e8f315b"
 executable = false
 
 [[file]]

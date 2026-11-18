@@ -51,9 +51,8 @@ check-shared:  #-- Check vendored Nautilus Engineering files
 	python3 scripts/manage-nautilus-engineering-pre-commit.py check
 
 .PHONY: pre-flight
-pre-flight:  #-- Run pre-commit hooks, Rust tests, and supply-chain checks
+pre-flight:  #-- Run shared configuration checks, Rust tests, and security audits
 	@$(MAKE) --no-print-directory check-shared
-	@$(MAKE) --no-print-directory pre-commit
 	@$(MAKE) --no-print-directory cargo-test
 	@$(MAKE) --no-print-directory security-audit
 
@@ -134,6 +133,9 @@ check-security-tools:  #-- Check shared supply-chain tool versions
 security-audit:  #-- Run the configured supply-chain audits
 	$(info $(M) Running security audit...)
 	@python3 scripts/security-audit.py run
+
+.PHONY: audit-security
+audit-security: security-audit
 
 .PHONY: cargo-deny
 cargo-deny: check-deny-installed  #-- Run cargo-deny checks

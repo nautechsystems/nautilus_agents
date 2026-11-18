@@ -1,6 +1,9 @@
 [build]
 rustdocflags = ["--cfg", "docsrs", "-D", "warnings"]
 
+[registry]
+global-min-publish-age = "3 days"
+
 [target.'cfg(all())']
 rustflags = [
   # https://rust-lang.github.io/rust-clippy/master/index.html#drop_non_drop

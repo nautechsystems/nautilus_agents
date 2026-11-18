@@ -16,47 +16,15 @@ criteria = "safe-to-run"
 version = "2.13.1"
 criteria = "safe-to-run"
 
-[[exemptions.block-buffer]]
-version = "0.12.1"
-criteria = "safe-to-deploy"
-
-[[exemptions.bumpalo]]
-version = "3.20.3"
-criteria = "safe-to-deploy"
-
-[[exemptions.cfg-if]]
-version = "1.0.4"
-criteria = "safe-to-deploy"
-
-[[exemptions.const-oid]]
-version = "0.10.2"
-criteria = "safe-to-deploy"
-
 [[exemptions.cpufeatures]]
 version = "0.3.0"
-criteria = "safe-to-deploy"
-
-[[exemptions.crypto-common]]
-version = "0.2.2"
-criteria = "safe-to-deploy"
-
-[[exemptions.digest]]
-version = "0.11.3"
 criteria = "safe-to-deploy"
 
 [[exemptions.dyn-clone]]
 version = "1.0.20"
 criteria = "safe-to-deploy"
 
-[[exemptions.equivalent]]
-version = "1.0.2"
-criteria = "safe-to-run"
-
 [[exemptions.futures-core]]
-version = "0.3.33"
-criteria = "safe-to-deploy"
-
-[[exemptions.futures-macro]]
 version = "0.3.33"
 criteria = "safe-to-deploy"
 
@@ -73,10 +41,6 @@ version = "0.3.33"
 criteria = "safe-to-deploy"
 
 [[exemptions.getrandom]]
-version = "0.3.4"
-criteria = "safe-to-run"
-
-[[exemptions.getrandom]]
 version = "0.4.3"
 criteria = "safe-to-deploy"
 
@@ -84,24 +48,8 @@ criteria = "safe-to-deploy"
 version = "0.3.4"
 criteria = "safe-to-run"
 
-[[exemptions.hashbrown]]
-version = "0.17.1"
-criteria = "safe-to-run"
-
-[[exemptions.hybrid-array]]
-version = "0.4.13"
-criteria = "safe-to-deploy"
-
-[[exemptions.indexmap]]
-version = "2.14.0"
-criteria = "safe-to-run"
-
 [[exemptions.itoa]]
 version = "1.0.18"
-criteria = "safe-to-deploy"
-
-[[exemptions.js-sys]]
-version = "0.3.103"
 criteria = "safe-to-deploy"
 
 [[exemptions.libc]]
@@ -116,25 +64,9 @@ criteria = "safe-to-deploy"
 version = "0.2.19"
 criteria = "safe-to-run"
 
-[[exemptions.once_cell]]
-version = "1.21.4"
-criteria = "safe-to-deploy"
-
 [[exemptions.pin-project-lite]]
 version = "0.2.17"
 criteria = "safe-to-deploy"
-
-[[exemptions.pollster]]
-version = "1.0.1"
-criteria = "safe-to-run"
-
-[[exemptions.ppv-lite86]]
-version = "0.2.21"
-criteria = "safe-to-run"
-
-[[exemptions.proc-macro-crate]]
-version = "3.5.0"
-criteria = "safe-to-run"
 
 [[exemptions.proc-macro2]]
 version = "1.0.107"
@@ -149,22 +81,10 @@ version = "1.0.47"
 criteria = "safe-to-deploy"
 
 [[exemptions.r-efi]]
-version = "5.3.0"
-criteria = "safe-to-run"
-
-[[exemptions.r-efi]]
 version = "6.0.0"
 criteria = "safe-to-deploy"
 
 [[exemptions.rand]]
-version = "0.9.5"
-criteria = "safe-to-run"
-
-[[exemptions.rand_chacha]]
-version = "0.9.0"
-criteria = "safe-to-run"
-
-[[exemptions.rand_core]]
 version = "0.9.5"
 criteria = "safe-to-run"
 
@@ -208,10 +128,6 @@ criteria = "safe-to-run"
 version = "0.4.1"
 criteria = "safe-to-run"
 
-[[exemptions.rustversion]]
-version = "1.0.23"
-criteria = "safe-to-deploy"
-
 [[exemptions.ryu-js]]
 version = "1.0.3"
 criteria = "safe-to-deploy"
@@ -252,10 +168,6 @@ criteria = "safe-to-deploy"
 version = "0.3.2"
 criteria = "safe-to-deploy"
 
-[[exemptions.sha2]]
-version = "0.11.0"
-criteria = "safe-to-deploy"
-
 [[exemptions.slab]]
 version = "0.4.12"
 criteria = "safe-to-deploy"
@@ -276,22 +188,6 @@ criteria = "safe-to-deploy"
 version = "2.0.19"
 criteria = "safe-to-deploy"
 
-[[exemptions.toml_datetime]]
-version = "1.1.1+spec-1.1.0"
-criteria = "safe-to-run"
-
-[[exemptions.toml_edit]]
-version = "0.25.13+spec-1.1.0"
-criteria = "safe-to-run"
-
-[[exemptions.toml_parser]]
-version = "1.1.2+spec-1.1.0"
-criteria = "safe-to-run"
-
-[[exemptions.typenum]]
-version = "1.20.1"
-criteria = "safe-to-deploy"
-
 [[exemptions.unarray]]
 version = "0.1.4"
 criteria = "safe-to-run"
@@ -303,42 +199,6 @@ criteria = "safe-to-deploy"
 [[exemptions.uuid]]
 version = "1.24.0"
 criteria = "safe-to-deploy"
-
-[[exemptions.wasip2]]
-version = "1.0.4+wasi-0.2.12"
-criteria = "safe-to-run"
-
-[[exemptions.wasm-bindgen]]
-version = "0.2.126"
-criteria = "safe-to-deploy"
-
-[[exemptions.wasm-bindgen-macro]]
-version = "0.2.126"
-criteria = "safe-to-deploy"
-
-[[exemptions.wasm-bindgen-macro-support]]
-version = "0.2.126"
-criteria = "safe-to-deploy"
-
-[[exemptions.wasm-bindgen-shared]]
-version = "0.2.126"
-criteria = "safe-to-deploy"
-
-[[exemptions.winnow]]
-version = "1.0.4"
-criteria = "safe-to-run"
-
-[[exemptions.wit-bindgen]]
-version = "0.57.1"
-criteria = "safe-to-run"
-
-[[exemptions.zerocopy]]
-version = "0.8.55"
-criteria = "safe-to-run"
-
-[[exemptions.zerocopy-derive]]
-version = "0.8.55"
-criteria = "safe-to-run"
 
 [[exemptions.zmij]]
 version = "1.0.23"

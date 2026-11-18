@@ -31,6 +31,16 @@ allow = [
   "Unlicense",
 ]
 
+exceptions = [
+  { allow = [
+    "ISC",
+  ], crate = "aws-lc-rs" },
+  { allow = [
+    "ISC",
+    "BSD-3-Clause",
+  ], crate = "aws-lc-sys" },
+]
+
 confidence-threshold = 0.8
 
 [licenses.private]

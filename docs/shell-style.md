@@ -3,33 +3,35 @@
 Standard revision: 1
 
 This document defines a shared shell baseline for repositories that adopt a local copy. Keep copies
-byte-for-byte identical to the maintained source and put repository-specific paths, commands, and
-exceptions in a separate local guide.
+byte-for-byte identical to the maintained source. Put repository-specific paths, commands, and exceptions in a
+separate local guide.
 
-Bash is the default. Use POSIX `sh` only when a supported caller cannot rely on Bash being
-installed.
+Bash is the default. Use POSIX `sh` only when a supported caller cannot rely on an installed Bash interpreter.
 
 ## Requirement levels
 
 Each rule has one of three levels:
 
-- **Required:** Applies to every in-scope shell artifact. Rules stated as unqualified imperatives
-  such as "Use" and "Do not", or with "must", are Required.
-- **Preferred:** Identifies the default when more than one valid form exists. Preferred rules use
-  "Prefer" and do not affect conformance.
-- **Transitional:** Applies to the named construct when it is added or substantially edited, and is
-  labeled **Transitional** or described as transitional. Existing instances may remain until a
-  separate migration.
+- **Required**: Applies to each in-scope shell artifact. Rules stated as unqualified imperatives such as "Use"
+  and "Do not", or with "must", are Required.
+- **Preferred**: Gives the default when more than one valid form exists. Preferred rules use "Prefer" and do
+  not affect conformance.
+- **Transitional**: Applies to the named construct when it is added or substantially edited, and is labeled
+  **Transitional** or described as transitional. Existing instances may remain until a separate migration.
 
-An unchanged existing instance of a Transitional construct conforms to this standard. Apply a
-transitional rule only to the named construct that is added or substantially edited. Changes
-elsewhere in the same file do not trigger a file-wide migration.
+Existing Transitional constructs conform while unchanged. Apply a transitional rule only to the named
+construct when you add or substantially edit it. Changes elsewhere in the same file do not trigger a
+file-wide migration.
 
-Statements with "may" or "allowed" grant bounded permissions rather than obligations. Any
-condition limiting that permission is Required. A repository may document a narrower local
-exception where its supported environment or existing interface requires one. The exception must
-name the exact artifacts or construct it covers, the rule it changes, and the environment or
-interface that requires it.
+Statements with "may" or "allowed" give permission within stated limits. They do not create obligations.
+Any condition limiting that permission is Required.
+
+A repository may document a narrower local exception where its supported environment or existing
+interface requires one. The exception must name:
+
+- The exact artifacts or construct it covers.
+- The rule it changes.
+- The environment or interface that requires it.
 
 ## Authority and references
 
@@ -40,14 +42,14 @@ to resolve POSIX `sh` semantics.
 
 The [Google Shell Style Guide](https://google.github.io/styleguide/shellguide.html) is an advisory
 reference. This standard takes precedence where its portability target, extensions, shebangs,
-formatting, or repository conventions differ. ShellCheck and `shfmt` enforce a mechanical subset;
-clean tool output does not prove runtime behavior.
+formatting, or repository conventions differ.
+
+ShellCheck and `shfmt` enforce a mechanical subset. Clean tool output does not prove runtime behavior.
 
 ## Choose shell for the task
 
-Before adding a script, search for an existing script, task-runner command, or installed tool that
-already provides the behavior. Add a script when it gives procedural logic one testable, linted
-source of truth.
+Before you add a script, search for an existing script, task-runner command, or installed tool that already
+provides the behavior. Add a script when it gives procedural logic one testable, linted source of truth.
 
 | Location     | Owns                                                                 | Delegates                                              |
 | ------------ | -------------------------------------------------------------------- | ------------------------------------------------------ |
@@ -57,24 +59,29 @@ source of truth.
 
 Prefer a script when:
 
-- A command sequence is used by more than one workflow, task-runner command, or developer task.
-- An inline CI step contains branches, loops, retries, or failure handling worth testing outside
-  the workflow.
-- A task-runner recipe needs enough procedural logic that quoting, error propagation, or platform
-  behavior becomes hard to review.
+- More than one workflow, task-runner command, or developer task uses a command sequence.
+- An inline CI step contains branches, loops, retries, or failure handling worth testing outside the workflow.
+- A task-runner recipe needs enough procedural logic that quoting, error propagation, or platform behavior
+  becomes hard to review.
 - A repeated maintenance or release task benefits from ShellCheck, `shfmt`, and focused tests.
 
 Prefer to keep a command inline when it is short, used once, and clearer in its caller. Do not wrap
 one stable command only to add another file.
 
-Use another language when the task centers on structured-data processing, complex state, parallel
-work, performance-sensitive logic, or domain behavior that needs extensive unit tests. Script
-length is a review signal rather than an automatic failure: consider the expected growth and
-whether someone other than the author can maintain the control flow safely.
+Use another language if the task centers on one of these needs:
 
-When extracting CI logic, keep workflow expressions, permissions, secret selection, and runner
-selection in the workflow. Pass ordinary values through arguments or environment variables. The
-script's exit status must remain the step's exit status.
+- Structured-data processing.
+- Complex state.
+- Parallel work.
+- Performance-sensitive logic.
+- Domain behavior that needs extensive unit tests.
+
+Script length is a reason to review, not an automatic failure. Consider expected growth and whether someone
+other than the author can maintain the control flow safely.
+
+When you extract CI logic, keep workflow expressions, permissions, secret selection, and runner selection in
+the workflow. Pass ordinary values through arguments or environment variables. The script's exit status must
+remain the step's exit status.
 
 ## Choose the shell and extension
 
@@ -85,32 +92,32 @@ The extension identifies the shell language, not whether the file is executable 
 | `.bash`   | Bash        | Default for new scripts and sourceable Bash files.                       |
 | `.sh`     | POSIX `sh`  | Only when a supported caller has a real requirement to run without Bash. |
 
-Use `#!/usr/bin/env bash` for `.bash` files and `#!/usr/bin/env sh` for `.sh` files. Keep the
-shebang even when a task runner or CI invokes the file through `bash` or `sh`, because tools and
-direct callers use it to identify the interpreter.
+Use `#!/usr/bin/env bash` for `.bash` files and `#!/usr/bin/env sh` for `.sh` files. Keep the shebang even
+when a task runner or CI invokes the file through `bash` or `sh`. Tools and direct callers use it to identify
+the interpreter.
 
-Bash is preferred for normal development and CI scripts because Nautilus repositories already
-depend on it and its features make non-trivial shell code clearer. These features include
-`pipefail`, `[[ ... ]]`, arrays, process substitution, and function-local variables.
+Bash is preferred for normal development and CI scripts. Nautilus repositories already depend on it, and its
+features make non-trivial shell code clearer. These features include `pipefail`, `[[ ... ]]`, arrays, process
+substitution, and function-local variables.
 
-Use POSIX `sh` for a small bootstrap or wrapper only when avoiding a Bash dependency is part of its
-supported interface. Test the script under every supported `/bin/sh`; simple syntax and a clean
-ShellCheck result do not prove portable behavior across different `sh` implementations.
+Use POSIX `sh` for small bootstraps or wrappers only when their supported interface must work without Bash.
+Test the script under each supported `/bin/sh`. Simple syntax and a clean ShellCheck result do not prove
+portable behavior across different `sh` implementations.
 
-The extension policy is transitional because existing filenames may predate it, so some `.sh`
-files contain Bash. Treat their shebangs as the source of truth. Do not rename an existing script
-only to change its extension. Apply the policy to new files and to scoped renames that already
-update every call site and document.
+The extension policy is **transitional** because existing filenames may predate it. Some `.sh` files contain
+Bash, so treat their shebangs as the source of truth.
+
+Do not rename an existing script only to change its extension. Apply the policy to new files and to scoped
+renames that already update each call site and document.
 
 ## Define the portability target
 
-A script must support every platform on which its callers run. Unless its purpose states a narrower
-target, write it for Linux, macOS, and Windows through Git Bash or MSYS2. WSL support may be added,
-but it does not replace Git Bash and MSYS2 support where those remain documented callers.
+A script must support each platform on which its callers run. Unless its purpose states a narrower target,
+write it for Linux, macOS, and Windows through Git Bash or MSYS2. WSL support may be added, but it does not
+replace Git Bash and MSYS2 support where those remain documented callers.
 
-Use Bash 3.2 as the default language floor because it is available on supported macOS systems.
-Avoid Bash 4+ features unless every caller provisions a newer version. Common Bash 4+ features and
-portable alternatives include:
+Use Bash 3.2 as the default language floor. It is available on supported macOS systems. Avoid Bash 4+ features
+unless each caller provisions a newer version. Common Bash 4+ features and portable alternatives include:
 
 | Feature                           | Bash version | Portable alternative               |
 | --------------------------------- | ------------ | ---------------------------------- |
@@ -118,13 +125,12 @@ portable alternatives include:
 | `readarray` / `mapfile`           | 4.0+         | `while read` loops                 |
 | `${var,,}` / `${var^^}`           | 4.0+         | `tr` for case conversion           |
 
-A CI-only script may use a newer Bash version or platform-specific tool when every caller
-guarantees that environment. Document the constraint near the code that depends on it. A path under
-a CI directory does not by itself make a script Linux-only because CI may also use macOS and
-Windows runners.
+A CI-only script may use a newer Bash version or platform-specific tool when each caller guarantees that
+environment. Document the constraint near the code that depends on it. A path under a CI directory does not
+make a script Linux-only because CI may also use macOS and Windows runners.
 
-Inline CI shell may use features guaranteed by that step's runner. Shared scripts invoked by the
-step retain their own portability target unless every direct caller guarantees the same version.
+Inline CI shell may use features guaranteed by that step's runner. Shared scripts invoked by the step retain
+their own portability target unless each direct caller guarantees the same version.
 
 ### System utilities
 
@@ -140,15 +146,22 @@ capability or operating system and implement both forms.
 | Extended matching | `grep -P`      | No common form    | Use `grep -E` when it expresses the same pattern.         |
 | Nanosecond time   | `date +%N`     | No common form    | Use an existing run ID or `$RANDOM` for cache busting.    |
 
-Quote paths and expansions so spaces do not change argument boundaries. Do not assume filesystem
-paths are case-sensitive. Resolve bundled resources from the script location. Resolve a target
-repository from an explicit root argument or the repository discovery mechanism defined by the
-script's interface. Treat user-supplied relative paths according to that interface. Do not make
-behavior depend on an accidental working directory.
+For paths and expansions:
 
-Use only commands installed by the documented development or runner setup. If an optional command
-is necessary, check for it with `command -v` and report how to install or replace it. Store scripts
-with LF endings through `.gitattributes` or an equivalent repository mechanism.
+- Quote paths and expansions so spaces do not change argument boundaries.
+- Do not assume filesystem paths are case-sensitive.
+- Resolve bundled resources from the script location.
+- Resolve a target repository from an explicit root argument or the discovery mechanism defined by the
+  script's interface. Interpret user-supplied relative paths according to that interface. Do not make behavior
+  depend on an accidental working directory.
+
+Use only commands installed by the documented development or runner setup. If an optional command is
+necessary:
+
+- Use `command -v` to check for it.
+- Report how to install or replace it.
+
+Store scripts with LF endings through `.gitattributes` or an equivalent repository mechanism.
 
 ## Place and name scripts
 
@@ -159,13 +172,15 @@ with LF endings through `.gitattributes` or an equivalent repository mechanism.
 - Keep component-specific scripts beside the component when a central script directory would hide
   their ownership.
 
-Prefer lowercase kebab-case under general and CI script directories. Name a companion regression
-test to match the repository's documented test inventory. Within that constraint, prefer
-`test-<script-name>.bash` or `test-<script-name>.sh` so the tested pair sorts together. Prefer an
-established local naming family for repository hooks and component scripts.
+Prefer lowercase kebab-case under general and CI script directories. Prefer an established local
+naming family for repository hooks and component scripts.
 
-Prefer to keep each script focused on one task and to extend an existing script when new logic
-shares the same responsibility.
+Name a companion regression test to match the repository's documented test inventory. Within that constraint,
+prefer `test-<script-name>.bash` or `test-<script-name>.sh`. These names keep the tested pair together in
+sorted lists.
+
+Prefer to keep each script focused on one task. When new logic shares the same responsibility, prefer to
+extend an existing script.
 
 ## Structure scripts for reliable execution
 
@@ -179,38 +194,36 @@ set -euo pipefail
 Header comments may appear after the shebang and before `set`. Enable strict mode before the first
 executable statement.
 
-Use `set -eu` in a standalone POSIX `sh` script. POSIX added `pipefail` in POSIX.1-2024, but
-supported `/bin/sh` implementations may not provide it. Check pipeline behavior explicitly when a
-failure must propagate.
+Use `set -eu` in a standalone POSIX `sh` script. POSIX added `pipefail` in POSIX.1-2024, but supported
+`/bin/sh` implementations may not provide it. When a failure must propagate, check pipeline behavior
+explicitly.
 
 Outside the Transitional test-fake permission below, explain the specific control flow that makes a
 required option unsafe.
 
-**Transitional:** A test-generated standalone executable may use narrower shell options when an
-option would prevent it from reproducing the intended command behavior. Existing test fakes with
-narrower options may remain. When adding or substantially editing such a fake, explain each omitted
-option beside the generated prologue and handle any relevant failure status explicitly.
+**Transitional**: A test-generated standalone executable may use narrower shell options if an option would
+prevent it from reproducing the intended command behavior. Existing test fakes with narrower options may
+remain. When you add or substantially edit such a fake, explain each omitted option beside the generated
+prologue. Also handle any relevant failure status explicitly.
 
 ### Handle failures explicitly
 
-`set -e` does not exit for every failed command. Bash suppresses it in conditions for `if`, `while`,
-and `until`, in most `&&` and `||` lists, after `!`, and in parts of pipelines. It can also be
-suppressed inside a function or command substitution because of the context in which it was called.
+Some command failures do not cause `set -e` to exit. Bash suppresses it in conditions for `if`, `while`, and
+`until`, in most `&&` and `||` lists, after `!`, and in parts of pipelines. The calling context can also
+suppress `set -e` inside a function or command substitution.
 
-Do not rely on implicit exit when a failed command must stop a later state change. Invoke the
-command separately so strict mode applies, or inspect its status explicitly and return or exit on
-failure. Keep `&&` and `||` chains short enough that every accepted failure is clear.
+When a failed command must stop a later state change, do not rely on implicit exit. Run the command separately
+so strict mode applies. Alternatively, inspect its status explicitly and return or exit on failure. Keep `&&`
+and `||` chains short enough that each accepted failure is clear.
 
 ### Validate and preserve values
 
-- Validate required arguments and environment variables before changing state. Print concise usage
-  text and exit nonzero for invalid input.
-- Quote parameter and command expansions. Use `"$@"` to forward arguments and Bash arrays for
-  argument lists instead of building a command string. Do not use `eval`.
-- Read text with `IFS= read -r` unless field splitting or backslash processing is the explicit
-  format.
-- Separate a function-local declaration from command substitution when the command's status
-  matters:
+- Validate required arguments and environment variables before changing state. For invalid input, print
+  concise usage text and exit nonzero.
+- Quote parameter and command expansions. Use `"$@"` to forward arguments. Use Bash arrays for argument lists
+  instead of a command string. Do not use `eval`.
+- Read text with `IFS= read -r` unless field splitting or backslash processing is the explicit format.
+- Separate a function-local declaration from command substitution when the command's status matters:
 
 ```bash
 local value
@@ -223,34 +236,45 @@ value=$(produce_value)
 
 ### Control output and side effects
 
-- Keep machine-readable output on standard output and diagnostics on standard error when callers
-  capture the result.
-- **Transitional:** Use `printf` for arbitrary or variable data, output without a newline,
-  escape-sensitive text, and machine-readable output with a defined format. Existing `echo` calls
-  may remain until the command or its output contract is substantially edited. `echo` is allowed
-  for fixed human-readable lines that do not begin with an option or depend on escape handling.
-- Do not end routine status output with a terminating period. Keep punctuation when the output is a
-  complete explanatory or diagnostic sentence.
-- Create temporary files and directories with `mktemp`, register cleanup with `trap`, and constrain
-  cleanup to the exact paths created by the script.
-- Bound retries, report the final failure, and return a nonzero status when the requested operation
-  does not complete.
-- Do not print secrets or enable command tracing around credentials. Pass secrets through the
-  environment or the tool's supported secret input.
+- When callers capture the result, keep machine-readable output on standard output and diagnostics on standard
+  error.
+- **Transitional**: Use `printf` for these types of output:
+  - Arbitrary or variable data.
+  - Output without a newline.
+  - Escape-sensitive text.
+  - Machine-readable output with a defined format.
+
+  Existing `echo` calls may remain until the command or its output contract is substantially edited.
+  `echo` is allowed for fixed human-readable lines that do not begin with an option or depend on escape handling.
+
+- Do not end routine status output with a terminating period. Keep punctuation when the output is a complete
+  explanatory or diagnostic sentence.
+- Create temporary files and directories with `mktemp`. Register cleanup with `trap`. Limit cleanup to the
+  exact paths that the script creates.
+- Bound retries. If the requested operation does not complete, report the final failure and return a nonzero
+  status.
+- Do not print secrets or enable command tracing around credentials. Pass secrets through the environment or
+  the tool's supported secret input.
 - Use comments only for constraints or behavior that the commands do not make clear.
+
+### Execution and sourcing
 
 Give a standalone script executable permissions when users or tools call it as `./path`. A
 sourceable file does not need executable permissions. Git's tracked executable mode remains the
 source of truth on filesystems that do not expose Unix modes reliably.
 
-Prefer executing a script in a child process. Source a file only when the caller must share its
-functions or shell state. A sourceable Bash file must not call `exit` or change the caller's shell
-options. Return errors from functions and let the caller choose its error policy. Use
-`${BASH_SOURCE[0]}` instead of `$0` to resolve the source file's location.
+Prefer to execute a script in a child process. Source a file only when the caller must share its functions or
+shell state. For a sourceable Bash file:
 
-For a standalone script that needs several functions, prefer to use a `main` entry point, define
-`main` first, and place called functions below their callers. When a script uses `main`, invoke
-`main "$@"` after all function definitions so every function exists before execution starts.
+- Do not call `exit` or change the caller's shell options.
+- Return errors from functions and let the caller choose its error policy.
+- Use `${BASH_SOURCE[0]}` instead of `$0` to resolve the source file's location.
+
+For a standalone script that needs several functions, prefer a `main` entry point. For such scripts, prefer
+to define `main` first and put called functions below their callers.
+
+When a script uses `main`, invoke `main "$@"` after all function definitions so each function exists before
+execution starts.
 
 ## Integrate with task runners and CI
 
@@ -259,18 +283,24 @@ dependencies, build variables, and concurrency limits in the task runner, then i
 with an explicit interpreter.
 
 Provide CI workflow context through named environment variables. Prefer to call the same script
-used locally where practical. Keep CI-specific output files and expressions at the workflow
-boundary when the script is also a local command. A script dedicated to one CI system may write
-its integration files when that behavior is its stated purpose.
+used locally where practical.
+
+Keep CI-specific output files and expressions at the workflow boundary when the script is also a
+local command. A script dedicated to one CI system may write its integration files when that
+behavior is its stated purpose.
 
 Multiline inline shell follows the same quoting, failure-handling, and portability rules. Extract it
 when branches, loops, retries, cleanup, or reusable behavior warrant focused tests.
 
 ## Format and lint
 
-Nautilus Engineering's tool catalog owns shared ShellCheck and `shfmt` versions. Its managed shell
-hook definition owns formatter and linter options, and automated checks keep the embedded hook
-revisions aligned with the catalog. Consumer locks record the exact source revision and hashes.
+Version and configuration ownership:
+
+- Nautilus Engineering's tool catalog owns shared ShellCheck and `shfmt` versions.
+- Its managed shell hook definition owns formatter and linter options. Automated checks keep the
+  embedded hook revisions aligned with the catalog.
+- Consumer locks record the exact source revision and hashes.
+
 Do not repeat numeric tool versions or complete option lists in this standard.
 
 The shared `shfmt` definition uses two-space indentation, indented case branches, consistent
@@ -284,42 +314,47 @@ prek run shfmt --files path/to/script.bash
 prek run shellcheck --files path/to/script.bash
 ```
 
-`shfmt` updates files in place. Review its changes before running ShellCheck. ShellCheck selects the
-language from the shebang, so a `.sh` file with `#!/usr/bin/env sh` receives POSIX checks even though
-the formatter uses the common Bash parser.
+`shfmt` updates files in place. Before you run ShellCheck, review the formatter's changes.
+
+ShellCheck selects the language from the shebang. A `.sh` file with `#!/usr/bin/env sh` therefore receives
+POSIX checks even though the formatter uses the common Bash parser.
 
 Keep ShellCheck suppressions on the narrowest applicable line. Add a nearby reason when the
 constraint is not clear from the code. Do not disable a check for a whole repository to silence one
 script.
 
-ShellCheck's optional rules include both defect checks and subjective style checks. Enable a named
-optional rule only after auditing every consumer in scope and deciding how existing findings will
-be handled. Do not enable all optional rules as a quality shortcut.
+ShellCheck's optional rules include both defect checks and subjective style checks. Before you enable a named
+optional rule, audit each consumer in scope and decide how to handle existing findings. Do not enable all
+optional rules as a quality shortcut.
 
-Reject executable files without shebangs, mixed line endings, trailing whitespace, and unresolved
-merge markers through repository checks. These checks complement ShellCheck; they do not replace a
-runtime test.
+Reject executable files without shebangs, mixed line endings, trailing whitespace, and unresolved merge
+markers through repository checks. These checks complement ShellCheck. They do not replace a runtime test.
 
 ## Test behavior
 
 Run the smallest test that exercises the changed branches and failure paths. Add a companion shell
-test for logic that can regress independently of its workflow. This includes parsing, multi-branch
-decisions, retries and cleanup, policy checks, and material external side effects. A domain-level
-suite may cover cooperating scripts, and a thin wrapper does not need a one-to-one test when that
-suite invokes it and proves its behavior.
+test for logic that can regress independently of its workflow, including:
 
-Each companion test:
+- Parsing.
+- Multi-branch decisions.
+- Retries and cleanup.
+- Policy checks.
+- Material external side effects.
 
-- Creates isolated state under `mktemp -d` and removes it on exit.
-- Supplies fake external commands through a temporary `PATH` instead of changing production code.
-- Uses distinct inputs and asserts the exact exit status, every stable contract-relevant output
-  value, and all material side effects. Use anchored or presence checks only for output documented
-  as variable or diagnostic.
-- Covers success, invalid input, dependency failure, and cleanup when those paths exist.
-- Fails when a required test command is unavailable on a supported platform.
-- May skip a platform that is explicitly outside the behavior's supported scope. CI must run the
-  test on every supported platform where the behavior applies.
-- Runs from the repository's documented script-test command and CI inventory.
+A domain-level suite may cover cooperating scripts. A thin wrapper does not need a one-to-one test
+when that suite invokes it and proves its behavior.
+
+For each companion test:
+
+- Create isolated state under `mktemp -d` and remove it on exit.
+- Supply fake external commands through a temporary `PATH` instead of changes to production code.
+- Use distinct inputs. Assert the exact exit status, each stable contract-relevant output value, and all
+  material side effects. Use anchored or presence checks only for output documented as variable or diagnostic.
+- Cover success, invalid input, dependency failure, and cleanup when those paths exist.
+- Fail when a required test command is unavailable on a supported platform.
+- You may skip a platform that is explicitly outside the behavior's supported scope. CI must run the test on
+  each supported platform where the behavior applies.
+- Run the test from the repository's documented script-test command and CI inventory.
 
 When a script has callers on multiple operating systems, exercise platform-sensitive changes on
 each caller's relevant CI matrix. A Linux test plus clean ShellCheck output does not prove macOS or
@@ -327,14 +362,13 @@ Windows behavior.
 
 ## Review checklist
 
-- The behavior is not already available from a script, task-runner command, installed tool, or
-  simple native workflow feature.
+- The behavior is not already available from a script, task-runner command, installed tool, or simple native
+  workflow feature.
 - The workflow, task runner, and script own the right parts of the operation.
 - Shell remains appropriate for the task's data, state, control flow, and expected growth.
 - The extension, shebang, executable mode, and documented portability target agree.
-- Bundled resources and target repository discovery do not depend on an accidental working
-  directory.
+- Bundled resources and target repository discovery do not depend on an accidental working directory.
 - Arguments, failures, temporary files, retries, output, and secrets have explicit handling.
-- Every added or substantially edited Transitional construct follows its named rule.
+- Each added or substantially edited Transitional construct follows its named rule.
 - Focused behavior tests, `shfmt`, and ShellCheck pass for the final changed files.
-- Every call site, workflow path filter, test inventory, and document uses the final filename.
+- Each call site, workflow path filter, test inventory, and document uses the final filename.

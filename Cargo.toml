@@ -2,7 +2,7 @@
 name = "nautilus-agents"
 version = "0.2.0"
 edition = "2024"
-rust-version = "1.98.0"
+rust-version = "1.100.0"
 authors = ["Nautech Systems <info@nautechsystems.io>"]
 license = "LGPL-3.0-only"
 description = "Public agent authoring and assurance SDK for NautilusTrader"
@@ -44,20 +44,26 @@ conformance = []
 testkit = []
 
 [dependencies]
+aws-lc-rs = { version = "1.19.0", default-features = false, features = [
+  "non-fips",
+] }
 futures-timer = "3.0.4"
-futures-util = "0.3.34"
-schemars = "1.2.2"
+futures-util = { version = "0.3.34", default-features = false, features = [
+  "std",
+] }
+schemars = { version = "1.2.3", default-features = false, features = [
+  "derive",
+] }
 serde = { version = "1.0.229", features = ["derive"] }
-serde_json = "1.0.151"
-serde_json_canonicalizer = "=0.3.2"
-sha2 = "0.11.0"
-thiserror = "2.0.21"
-uuid = { version = "1.26.1", features = ["v4"] }
+serde_json = "1.0.154"
+serde_json_canonicalizer = "=0.4.1"
+thiserror = { version = "2.0.21", default-features = false }
+uuid = { version = "1.29.2", default-features = false, features = ["v4"] }
 
 [dev-dependencies]
 pollster = "1.0.1"
-proptest = { version = "1.11.0", default-features = false, features = ["std"] }
-rstest = "0.27.0"
+proptest = { version = "1.12.0", default-features = false, features = ["std"] }
+rstest = { version = "0.28.0", default-features = false }
 
 [lints.rust]
 nonstandard_style = { level = "deny" }
