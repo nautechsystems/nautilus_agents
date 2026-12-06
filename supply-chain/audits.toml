@@ -33,6 +33,12 @@ criteria = "safe-to-deploy"
 version = "1.11.2"
 notes = "Reviewed compiler discovery, command construction, environment snapshots, object/archive paths, compiler probes, and all Rust unsafe sites. Commands use explicit argv and trusted build-tool paths; temporary probe files use exclusive creation and private Unix permissions. OnceLock initialization is synchronized by Once; stack-pinned futures stay in place, and no-op wakers never dereference their data. Poll/ioctl/kevent/Windows waits use live owned descriptors or handles and correctly sized buffers. Inherited jobserver ownership follows its unsafe attachment contract. No network client or build script."
 
+[[audits.cc]]
+who = "Nautech Systems <info@nautechsystems.io>"
+criteria = "safe-to-deploy"
+delta = "1.11.2 -> 1.12.0"
+notes = "Applies CPPFLAGS from the trusted build environment as compiler arguments before CFLAGS or CXXFLAGS. MSVC archive commands keep existing relative objects absolute and pass unresolved library names through to the archiver's search; ARM64EC gets an explicit machine flag. No shell invocation, new network access, or changed unsafe code."
+
 [[audits.cfg-if]]
 who = "Nautech Systems <info@nautechsystems.io>"
 criteria = "safe-to-deploy"
@@ -98,6 +104,12 @@ who = "Nautech Systems <info@nautechsystems.io>"
 criteria = "safe-to-deploy"
 version = "0.1.15"
 notes = "Reviewed tool discovery, registry buffers, COM interface layouts/reference counting, system-library symbol lookup, and subprocess construction. Registry reads bound allocations by returned byte counts; COM pointers retain AddRef/Release ownership, and string conversion relies on successful Visual Studio getters returning allocated BSTR values. Dynamic function signatures match the system declaration. Tool execution uses explicit Command arguments. Windows installation records, COM providers, and environment overrides are trusted build-toolchain inputs; this is not an interface for untrusted COM implementations. No network client, filesystem writes, or build script."
+
+[[audits.find-msvc-tools]]
+who = "Nautech Systems <info@nautechsystems.io>"
+criteria = "safe-to-deploy"
+delta = "0.1.15 -> 0.1.16"
+notes = "Returns an empty string for null or empty BSTRs before constructing a UTF-16 slice. The COM iterator stops after a failed call, end of enumeration, or a null result and only wraps a successful non-null interface pointer. No new ambient I/O."
 
 [[audits.fs_extra]]
 who = "Nautech Systems <info@nautechsystems.io>"
@@ -189,6 +201,12 @@ criteria = "safe-to-deploy"
 delta = "0.2.189 -> 0.2.191"
 notes = "Platform ABI declarations and signal layouts move into platform modules. Union zero defaults require explicit annotations; byte-to-c_char slices preserve size and lifetime. Pointer accessors remain unsafe and Hurd FD operations check bounds. Build-script changes select and validate target cfgs using existing compiler/platform probes."
 
+[[audits.pin-project-lite]]
+who = "Nautech Systems <info@nautechsystems.io>"
+criteria = "safe-to-deploy"
+delta = "0.2.17 -> 0.2.19"
+notes = "Closes pinning holes by rejecting project_replace with PinnedDrop, requiring the destructor receiver type to match without coercion, and checking for handwritten Drop even on unsized types or when PinnedDrop is disabled by cfg. The local marker ties the trait check to generated Drop, which pins the receiver and calls its private destructor body once. No ambient I/O or build script."
+
 [[audits.pkg-config]]
 who = "Nautech Systems <info@nautechsystems.io>"
 criteria = "safe-to-deploy"
@@ -201,6 +219,12 @@ criteria = "safe-to-run"
 version = "1.0.1"
 notes = "Full published-source review: stack-pinned futures use safe Arc-backed Wake implementations. Wake only unparks the owning thread; Pending parks that thread. No unsafe code, build script, filesystem access, or network access. The optional macro dependency is disabled in this graph."
 
+[[audits.pollster]]
+who = "Nautech Systems <info@nautechsystems.io>"
+criteria = "safe-to-run"
+delta = "1.0.1 -> 1.0.3"
+notes = "Uses an Arc-backed signal per block_on call so nested calls cannot consume each other's notifications. The owning waker keeps the raw Arc pointer alive; the blocking thread initializes the Thread once and publishes it with SeqCst before cross-thread reads. Early wakes record a notification before parking, and final drop only destroys the initialized Thread. No filesystem, network, or build-script changes."
+
 [[audits.proptest]]
 who = "Nautech Systems <info@nautechsystems.io>"
 criteria = "safe-to-run"
@@ -212,6 +236,12 @@ who = "Nautech Systems <info@nautechsystems.io>"
 criteria = "safe-to-run"
 delta = "0.9.5 -> 0.10.3"
 notes = "Updates RNG traits and uses getrandom SysRng for entropy. The fill implementation only casts initialized integer slices whose types accept all bit patterns. The new Read adapter fills caller buffers from an RNG; it opens no files or network endpoints."
+
+[[audits.rand]]
+who = "Nautech Systems <info@nautechsystems.io>"
+criteria = "safe-to-run"
+delta = "0.10.3 -> 0.10.4"
+notes = "Validates deserialized UniformDuration state, including nanosecond offsets, overflow, and degenerate rejection ranges. Serde is disabled in this workspace's proptest graph. StdRng still delegates to the same ChaCha12Rng implementation; no new unsafe code or ambient I/O."
 
 [[audits.rand_core]]
 who = "Nautech Systems <info@nautechsystems.io>"
@@ -237,11 +267,29 @@ criteria = "safe-to-deploy"
 delta = "1.0.26 -> 1.0.27"
 notes = "Allows clippy::let_underscore_must_use on generated lifetime check. Unsafe count unchanged."
 
+[[audits.regex]]
+who = "Nautech Systems <info@nautechsystems.io>"
+criteria = "safe-to-run"
+delta = "1.13.1 -> 1.13.2"
+notes = "Applies UTF-8 syntax settings to the matching text or byte builder. The unstable pattern feature marks the existing Pattern implementation unsafe to match the nightly trait signature; the implementation body and searcher are unchanged. That feature is disabled in this graph."
+
 [[audits.regex-automata]]
 who = "Nautech Systems <info@nautechsystems.io>"
 criteria = "safe-to-run"
 delta = "0.4.16 -> 0.4.18"
 notes = "Configurable Cache pool capacity; std default uses available_parallelism. Existing pool mutex/stack logic unchanged in kind. No new unsafe."
+
+[[audits.regex-automata]]
+who = "Nautech Systems <info@nautechsystems.io>"
+criteria = "safe-to-run"
+delta = "0.4.18 -> 0.4.19"
+notes = "Corrects DFA alphabet and quit-byte round trips, cache and capture-slot bounds, and backtracker capacity handling. Span offsets use checked addition. The caller-cache is_match entry point delegates through the existing strategy after checking input feasibility. No new ambient I/O."
+
+[[audits.regex-syntax]]
+who = "Nautech Systems <info@nautechsystems.io>"
+criteria = "safe-to-run"
+delta = "0.8.11 -> 0.8.12"
+notes = "Resets parser capture state between parses, makes Position ordering consistent with equality, and limits common-prefix lifting to literals, classes, and look assertions. Interval merging borrows disjoint slices at the next index and uses checked slice indexing. No new unsafe code or ambient I/O."
 
 [[audits.rstest]]
 who = "Nautech Systems <info@nautechsystems.io>"
@@ -266,6 +314,12 @@ who = "Nautech Systems <info@nautechsystems.io>"
 criteria = "safe-to-run"
 delta = "0.27.0 -> 0.28.0"
 notes = "Parses and validates optional/default case arguments, resolves caller expressions through Cow, and emits core Option/Default paths. Literal conversion preserves its prior type exclusions. File-discovery and build-script behavior are unchanged; no new unsafe code or ambient I/O."
+
+[[audits.ryu-js]]
+who = "Nautech Systems <info@nautechsystems.io>"
+criteria = "safe-to-deploy"
+delta = "1.0.3 -> 1.0.4"
+notes = "Fixed-precision formatting writes leading zero blocks before indexing the multiplier table. The existing early return ensures the added fill fits within the requested precision, and the loop starts at the first valid block. No change to shortest formatting, build scripts, or ambient I/O."
 
 [[audits.schemars]]
 who = "Nautech Systems <info@nautechsystems.io>"
@@ -429,6 +483,12 @@ criteria = "safe-to-deploy"
 delta = "1.26.1 -> 1.29.2"
 notes = "Adds serde adapters and non-nil constructors, adjusts v7 timestamp representation, and covers wasm64. Non-nil constructors delegate to versioned builders that set nonzero version bits. The enabled v4 path retains getrandom entropy and variant/version masks. No build script or new ambient I/O."
 
+[[audits.uuid]]
+who = "Nautech Systems <info@nautechsystems.io>"
+criteria = "safe-to-deploy"
+delta = "1.29.2 -> 1.29.3"
+notes = "The enabled v4 path retains its existing entropy source and bit masks; parsing changes static fallback diagnostics. Optional Serde visitors check for exactly 16 bytes before construction, and the optional v1 context uses an atomic counter or a non-Sync Cell on targets without 16-bit atomics. No new unsafe code, ambient I/O, or build script."
+
 [[audits.wasm-bindgen]]
 who = "Nautech Systems <info@nautechsystems.io>"
 criteria = "safe-to-deploy"
@@ -536,3 +596,9 @@ who = "Nautech Systems <info@nautechsystems.io>"
 criteria = "safe-to-deploy"
 version = "1.9.1"
 notes = "Volatile writes stay within exclusively borrowed values and slices; byte counts use checked multiplication and addressable-size checks. Option values are dropped before raw clearing and restored to None; Vec spare capacity uses MaybeUninit before initialized elements are dropped. String clearing leaves valid UTF-8, and SIMD zero values are valid. Barrier assembly has no instructions or stack effects; fallback reads MaybeUninit only for nonempty objects. Raw-pointer erasure retains its unsafe validity contract. No ambient I/O or build script."
+
+[[audits.zeroize]]
+who = "Nautech Systems <info@nautechsystems.io>"
+criteria = "safe-to-deploy"
+delta = "1.9.1 -> 1.9.2"
+notes = "Bulk zeroization fills exclusively borrowed storage, then uses the existing assembly memory barrier on supported targets. The portable path retains volatile writes over aligned, disjoint chunks and a tail. Raw byte erasure initializes the range before borrowing it and skips null zero-sized flat values. Option erasure still restores a valid None. No ambient I/O or build script."

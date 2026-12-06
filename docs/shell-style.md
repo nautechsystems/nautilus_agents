@@ -17,11 +17,8 @@ Each rule has one of three levels:
 - **Preferred**: Gives the default when more than one valid form exists. Preferred rules use "Prefer" and do
   not affect conformance.
 - **Transitional**: Applies to the named construct when it is added or substantially edited, and is labeled
-  **Transitional** or described as transitional. Existing instances may remain until a separate migration.
-
-Existing Transitional constructs conform while unchanged. Apply a transitional rule only to the named
-construct when you add or substantially edit it. Changes elsewhere in the same file do not trigger a
-file-wide migration.
+  **Transitional** or described as transitional. Existing instances conform while unchanged and may remain
+  until a separate migration. Changes elsewhere in the same file do not trigger a file-wide migration.
 
 Statements with "may" or "allowed" give permission within stated limits. They do not create obligations.
 Any condition limiting that permission is Required.
@@ -96,9 +93,8 @@ Use `#!/usr/bin/env bash` for `.bash` files and `#!/usr/bin/env sh` for `.sh` fi
 when a task runner or CI invokes the file through `bash` or `sh`. Tools and direct callers use it to identify
 the interpreter.
 
-Bash is preferred for normal development and CI scripts. Nautilus repositories already depend on it, and its
-features make non-trivial shell code clearer. These features include `pipefail`, `[[ ... ]]`, arrays, process
-substitution, and function-local variables.
+Nautilus repositories already depend on Bash, and its features make non-trivial shell code clearer. These
+features include `pipefail`, `[[ ... ]]`, arrays, process substitution, and function-local variables.
 
 Use POSIX `sh` for small bootstraps or wrappers only when their supported interface must work without Bash.
 Test the script under each supported `/bin/sh`. Simple syntax and a clean ShellCheck result do not prove
@@ -116,14 +112,15 @@ A script must support each platform on which its callers run. Unless its purpose
 write it for Linux, macOS, and Windows through Git Bash or MSYS2. WSL support may be added, but it does not
 replace Git Bash and MSYS2 support where those remain documented callers.
 
-Use Bash 3.2 as the default language floor. It is available on supported macOS systems. Avoid Bash 4+ features
+Use Bash 3.2 as the default language floor because macOS ships it as the system Bash. Avoid Bash 4+ features
 unless each caller provisions a newer version. Common Bash 4+ features and portable alternatives include:
 
-| Feature                           | Bash version | Portable alternative               |
-| --------------------------------- | ------------ | ---------------------------------- |
-| Associative arrays (`declare -A`) | 4.0+         | Files, simple arrays, or functions |
-| `readarray` / `mapfile`           | 4.0+         | `while read` loops                 |
-| `${var,,}` / `${var^^}`           | 4.0+         | `tr` for case conversion           |
+| Feature                              | Bash version | Portable alternative               |
+| ------------------------------------ | ------------ | ---------------------------------- |
+| Associative arrays (`declare -A`)    | 4.0+         | Files, simple arrays, or functions |
+| `readarray` / `mapfile`              | 4.0+         | `while read` loops                 |
+| `${var,,}` / `${var^^}`              | 4.0+         | `tr` for case conversion           |
+| Empty-array expansion under `set -u` | 4.4+         | `${array[@]+"${array[@]}"}`        |
 
 A CI-only script may use a newer Bash version or platform-specific tool when each caller guarantees that
 environment. Document the constraint near the code that depends on it. A path under a CI directory does not
@@ -198,8 +195,8 @@ Use `set -eu` in a standalone POSIX `sh` script. POSIX added `pipefail` in POSIX
 `/bin/sh` implementations may not provide it. When a failure must propagate, check pipeline behavior
 explicitly.
 
-Outside the Transitional test-fake permission below, explain the specific control flow that makes a
-required option unsafe.
+If a script omits a required option, explain the specific control flow that makes that option unsafe. The
+Transitional test-fake permission below is the only exception.
 
 **Transitional**: A test-generated standalone executable may use narrower shell options if an option would
 prevent it from reproducing the intended command behavior. Existing test fakes with narrower options may
@@ -212,9 +209,9 @@ Some command failures do not cause `set -e` to exit. Bash suppresses it in condi
 `until`, in most `&&` and `||` lists, after `!`, and in parts of pipelines. The calling context can also
 suppress `set -e` inside a function or command substitution.
 
-When a failed command must stop a later state change, do not rely on implicit exit. Run the command separately
-so strict mode applies. Alternatively, inspect its status explicitly and return or exit on failure. Keep `&&`
-and `||` chains short enough that each accepted failure is clear.
+When a failed command must stop a later state change, run it as its own statement where no calling context
+suppresses `set -e`, so strict mode applies. Elsewhere, inspect its status explicitly and return or exit on
+failure. Keep `&&` and `||` chains short enough that each accepted failure is clear.
 
 ### Validate and preserve values
 

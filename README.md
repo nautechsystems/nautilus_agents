@@ -251,7 +251,7 @@ deterministic observation, request, trace, receipt, redaction, and expiry constr
 | Surface                         | Current support     |
 | ------------------------------- | ------------------- |
 | Crate version                   | `0.2.0` early alpha |
-| Minimum Rust version            | `1.100.0`           |
+| Minimum Rust version            | `1.100.1`           |
 | Protocol version                | `1.0`               |
 | Semantic live proposals         | `ReducePosition`    |
 | NautilusTrader package coupling | None                |
