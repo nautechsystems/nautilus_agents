@@ -46,11 +46,14 @@ repos:
       - id: gitlint
 
   - repo: https://github.com/hadolint/hadolint
-    rev: v2.15.1
+    rev: v2.16.1
     hooks:
       - id: hadolint-docker
         name: dockerfile-lint
         description: Lint Dockerfiles for best practices and errors
+        entry: >-
+          ghcr.io/hadolint/hadolint:v2.16.1@sha256:e34c5043282e5d76212d5aff8e0cf002fb9348d6ccf19bd487b4a4675a16ff6d
+          hadolint
 
   - repo: https://github.com/crate-ci/typos
     rev: v1.53.0
